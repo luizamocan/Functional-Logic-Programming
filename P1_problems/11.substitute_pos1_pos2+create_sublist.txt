@@ -1,0 +1,45 @@
+%Write a predicate to substitute an element from a list with another element in the list.
+%substitute(List,Pos1,Pos2,Res)
+
+%find_el(List,Pos,Res)
+find_el([H|_],0,H).
+find_el([_|T],Pos,Res):-
+    Pos>0,
+    Pos1 is Pos-1,
+    find_el(T,Pos1,Res).
+
+%put_el(List,Pos,E,Res)
+put_el([_|T],0,E,[E|T]).
+put_el([H|T],Pos,El,[H|Res]):-
+    Pos>0,
+    Pos1 is Pos-1,
+    put_el(T,Pos1,El,Res).
+
+substitute(List,Pos1,Pos2,Res):-
+    find_el(List,Pos2,Result),
+    put_el(List,Pos1,Result,Res).
+
+%Write a predicate to create the sublist (lm, …, ln) from the list (l1,…, lk).
+%1.remove the first M-1 elements
+%2.exctract the first n-M+1 elements from the resulted list
+
+%remove(List,N,Res)
+
+remove([H|T],0,[H|T]).
+remove([_|T],N,Res):-
+    N>0,
+    N1 is N-1,
+    remove(T,N1,Res).
+
+%save(List,N,Res)
+save([_|_],0,[]).
+save([H|T],N,[H|Res]):-
+    N>0,
+    N1 is N-1,
+    save(T,N1,Res).
+
+sublist(List,M,N,Res):-
+    remove(List,M-1,Result),
+    save(Result,N-M+1,Res).
+
+

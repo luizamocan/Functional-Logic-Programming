@@ -1,0 +1,158 @@
+;;1c
+;;c) Write a function to determine the list of all sublists of a given list, on any level.
+ ;;A sublist is either the list itself, or any element that is a list, at any level. Example:
+ ;;(1 2 (3 (4 5) (6 7)) 8 (9 10)) => 5 sublists :
+ ;;( (1 2 (3 (4 5) (6 7)) 8 (9 10)) (3 (4 5) (6 7)) (4 5) (6 7) (9 10) )
+
+
+(defun sublists_aux (L)
+(cond
+ ( (null L) nil)
+ ( (atom (car L) ) (sublists_aux (cdr L)))
+ ( t (my_append (sublists (car L)) (sublists_aux (cdr L))))
+
+)
+)
+
+(defun sublists (L)
+(cond
+ ( (null L) nil)
+ ( (atom L) nil)
+ (t (cons L (sublists_aux L)))
+
+)
+)
+
+;;1d
+;;Write a function to transform a linear list into a set.
+
+;;transform(l1...ln)=[],if n=0
+;;                   transform(l2...ln),if l1 appears in l2...ln
+;;                    l1 U transform(l2...ln),else
+
+(defun appears (L e)
+(cond
+ ( (null L) nil)
+ ( (equal (car L) e) t)
+ ( t (appears (cdr L) e))
+))
+
+(defun transform (L)
+(cond
+ ( (null L) nil)
+ ( (appears (cdr L) (car L)) (transform (cdr L)))
+ ( t (cons (car L) (transform (cdr L))))
+
+)
+)
+
+;;2c
+;;Write a function to sort a linear list without keeping the double values
+(defun insert_element (L e)  ;;return the list after the insertion
+(cond
+ ( (null L) (list e))
+ ( (= e (car L)) L)
+ ( (< e (car L))(my_append (my_append (list E) (list (car L))) (cdr L)))
+ ( t (cons (car L) (insert_element (cdr L) e)))
+
+
+)
+)
+
+(defun sort_list (L)
+(cond
+ ( (null L) nil)
+ ( t (insert_element  (sort_list (cdr L)) (car L)))
+
+)
+)
+
+
+;;2d
+;;) Write a function to return the intersection of two sets.
+
+(defun intersection_sets (L K)
+(cond
+ ( (null L) nil)
+ ( (null K) nil)
+ ( (appears k (car L)) (cons (car L) (intersection_sets (cdr L) K)))
+ ( t (intersection_sets (cdr L) k))
+)
+)
+
+;;3c
+;;Write a function that returns the greatest common divisor of all numbers in a nonlinear list
+
+(defun cmmdc (a b)
+(cond
+( (= a 0) b)
+( (= b 0) a)
+( (< a b) (cmmdc a (- b a)))
+( (< b a) (cmmdc (- a b) b))
+( t  a)
+)
+)
+
+(defun cmmdc_nonlin (L c)
+(cond
+
+ ( (null L) c)
+ ( (atom (car L))
+   (cond
+     ( (numberp (car L)) (cmmdc_nonlin (cdr L) (cmmdc (car L) c)))
+     (t (cmmdc_nonlin (cdr L) c))
+   ))
+( (listp (car L))
+   (cmmdc_nonlin (cdr L) (cmmdc_nonlin (car L) c)))
+
+)
+)
+(defun main_cmmdc_nonlin (L)
+  (cmmdc_nonlin L (car L)))
+
+;;3d
+;; Write a function that determines the number of occurrences of a given atom in a nonlinear list.
+(defun search_atom (L e c)
+(cond
+ ( (null L) c)
+ ( (atom (car L))
+    (cond
+      ((equal (car L) e) (search_atom (cdr L) e (+ c 1)))
+      (t (search_atom (cdr L) e c))
+      ))
+ ( t (search_atom (cdr L) e (+ c (search_atom (car L) e 0))))
+
+)
+)
+
+;;4c
+;; Write a function that, with a list given as parameter, inverts only continuous
+ ;;sequences of atoms. Example:
+;; (a b c (d (e f) g h i)) ==> (c b a (d (f e) i h g))
+
+
+
+
+;;4d
+;; Write a list to return the maximum value of the numerical atoms from a list, at superficial level
+
+(defun max_el (a b)
+(cond
+ ( (> a b) a)
+ ( t b)
+))
+
+(defun max_superficial (L c)
+(cond
+ ( (null L) c)
+ ( (atom (car L))
+   (cond
+     ( (numberp (car L)) (max_superficial (cdr L) (max_el (car L) c)))
+     (t (max_superficial (cdr L) c))
+     ))
+ (t (max_superficial (cdr L) c))
+)
+)
+
+(defun maxMain (L)
+  (max_superficial L 0))

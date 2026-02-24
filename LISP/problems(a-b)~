@@ -1,0 +1,316 @@
+;;problem a-b
+;;1a
+;;.return the n-th element or nil if it does not exist
+
+;;return_el(l1...ln,N)=nil,if n=0
+;;                     l1 , if n=1
+;;                     return_el(l2...ln,N-1),otherwise
+
+(defun return_el(L N)
+(cond
+ ( (null L) nil)
+ ( (= n 1) (car L))
+ (t (return_el (cdr L) (- N 1)))
+)
+)
+
+;;1b)
+;; Write a function to check whether an atom E is a member of a list which is not necessarily linear
+
+;;check_nr(l1...ln,e)=nil,if n=0
+;;                   equal(L,e),if list is an atom
+;;                   true, if check_nr(l1,e) is true
+;;                   check_nr(l2...ln,e),otherwise
+(defun check_nr (L e)
+(cond
+ ( (null L) nil)
+ ( (atom L) (equal L e))
+ ( (check_nr (car L) e ) t)
+ (t (check_nr (cdr L) e))
+
+)
+)
+
+;;2a
+;;return the dot product of 2 vectors
+;;dot_product(l1...ln,k1...kn)=0,if n=0
+;;                             l1*k1+dot_product(l2...ln,k2..kn)
+
+(defun dot_product (L K)
+(cond
+ ((null L) 0)
+ ( (null K) 0)
+ (t (+ (* (car L) (car K)) (dot_product (cdr L) (cdr K))))
+
+)
+)
+
+;;2b
+;;return the depth of a list
+;;depth(l1...ln)=0,if l atom
+;;              depth_list(l1...ln),otherwise
+
+
+;;depth_list(l1...ln)=0,if n=0
+ ;;                    max(depth(l1),depth_list(l2...ln),else      
+
+
+;;max_el(a,b)=a,if a>b
+;;            b,else
+
+
+(defun max_el( a b)
+(cond
+ ( (> a b) a)
+ (t b)
+
+)
+)
+
+(defun depth (L)
+(cond
+ ( (atom L) 0)
+ (t(+ 1 (depth_list L)))
+)
+)
+
+(defun depth_list (L)
+(cond
+ ( (null L) 0)
+ ( t (max_el (depth (car L)) (depth_list (cdr L))))
+
+)
+)
+
+
+;;3a
+;;insert an atom A after 2nd,4th,6th element..
+;;my_append(l1...ln,k1...km)=k1...km,n=0
+;;                           l1 U my_append(l2...ln,k1...km),otherwise
+
+;;insert_after_even(l1...ln,pos,A)=[],if n=0
+;;                               l1 U insert_even(l2...ln,pos+1),if pos%2=1
+;;                               l1 U A U insert_even(l2...ln,pos+1),else
+(defun my_append (L K)
+(cond
+ ( (null L) K)
+ ( t (cons (car L) (my_append (cdr L) k)))
+)
+)
+ 
+(defun insert_even (L pos A)
+(cond
+ ( (null L) nil)
+ ( (equal (mod pos 2) 1) (cons (car L) (insert_even (cdr L) (+ pos 1) A)))
+ (t (my_append (my_append (list (car L)) (list A)) (insert_even (cdr L) (+ pos 1) A)))
+
+)
+)
+
+;;3b
+;;b) Write a function to get from a given list the list of all atoms, on any 
+;; level, but reverse order. Example:
+ ;;(((A B) C) (D E)) ==> (E D C B A)
+
+(defun extract_atoms(L)
+(cond
+ ( (null L) nil)
+ ( (atom L) (cons L nil))
+ (t (my_append (extract_atoms (car L)) (extract_atoms (cdr L))))
+)
+)
+
+(defun reverse_atoms (L)
+(cond
+ ( (null L) nil)
+ (t (my_append (reverse_atoms (cdr L)) (list (car L) )))
+)
+)
+
+(defun reverse_extracted_atoms(L)
+  (reverse_atoms (extract_atoms L))
+)
+
+;;4a
+;;returns the sum of 2 vectors
+
+;;sum_vectors(l1...ln,k1..km)=0,if n=0 or m=0
+   ;;                           (l1+k1) U sum_vectors(l2...ln,k2...km),else 
+(defun sum_vectors(L K)
+(cond
+ ( (null L) nil)
+ ( (null K) nil)
+ (t (cons (+ (car L) (car K))
+    (sum_vectors (cdr L) (cdr K))))
+)
+)
+
+;;4b
+;;b) Write a function to get from a given list the list of all atoms, on any 
+;; level, but on the same order. Example:
+;; (((A B) C) (D E)) ==> (A B C D E)
+
+;;extract_list(l1...ln)=[],if n=0
+;;                      (l1) ,if L-atom
+;;                      my_append(extract_list(l1),extract_list(l2..ln)),else
+
+(defun extract_list (L)
+(cond
+ ( (null L) nil)
+ ( (atom L) (cons L nil))
+ (t (my_append (extract_list (car L)) (extract_list (cdr L))))
+
+)
+)
+
+;;5a
+;;write twice the n-th element of a linear list
+;;write_twice(l1...ln,pos)=[],if n=0
+;;                         l1 U write_twice(l2...ln,pos-1),if pos!=1
+;;                         l1 U l1 U write_twice(l2...ln,pos-1),else
+
+(defun write_twice(L pos)
+(cond
+ ( (null L) nil)
+ (( not (equal pos 1)) (cons (car L) (write_twice (cdr L) (- pos 1))))
+ (t (my_append  (my_append (list (car L))(list (car L))) (write_twice (cdr L) (- pos 1))))
+
+)
+)
+
+;;5b
+;; Write a function to return an association list with the two lists given as parameters. 
+;; Example: (A B C) (X Y Z) --> ((A.X) (B.Y) (C.Z)).
+
+(defun associate_list (L K)
+(cond
+ ( (null L) nil)
+ ( (null K) nil)
+ ( t (cons (cons (car L) (car K)) (associate_list (cdr L) (cdr K))))
+
+)
+)
+
+;;6a
+;;write a function to test if a list is linear
+
+
+(defun test_list (L)
+(cond
+ ( (null L) t)
+ ( (atom L) nil)
+ ( (listp (car L)) nil)
+ (t (test_list (cdr L)))
+
+)
+)
+
+;;6b
+;;replace first occ of an element E with O
+;;replace_element(l1...ln,pos,E,O)=[],if n=0
+;;                                 l1 U replace_element(l2...ln,pos,E,O),if l1!=E
+;;                                 O U replace_eleement(l2..ln,pos-1,E,O),if l1=E and pos=1
+;;                                 l1U replace_element(l2..ln,pos,E,O),else
+
+
+;;dont forget to initialise pos with 1 (or other nr)
+(defun replace_element(L pos E O)
+(cond
+ ( (null L) nil)
+ ((not (equal (car L) E)) (cons (car L) (replace_element (cdr L) pos E O)))
+ ( (and (equal(car L) E) (= pos 1)) (cons O (replace_element (cdr L) (- pos 1) E O )))
+ (t (cons (car L) (replace_element (cdr L) pos E O)))
+)
+)
+
+
+;;7a
+;;eliminate the n-th nr of the list
+;;eliminate_list(l1...ln,pos,N)=[],if n=0
+;;                              l1U replace_element(l2...ln,pos+1,N),if pos!=n
+;;                              replace_element(l2...ln,pos+1,N),else
+
+(defun eliminate_list (L pos N)
+(cond
+ ( (null L) nil)
+ ( (not (equal pos N)) (cons (car L) (eliminate_list (cdr L) (+ pos 1) N)))
+ (t (eliminate_list (cdr L) (+ pos 1) N))
+)
+)
+
+(defun eliminateMain(L N)
+  (eliminate_list L 1 N))
+
+
+;;7b
+;;determine the successor of a number represented as a list without changing to a number
+
+(defun my_reverse (L)
+  (cond
+    ((null L) nil)
+    (t (my_append (my_reverse (cdr L)) (list (car L))))))
+
+(defun succ_rev (L carry acc)
+  (cond
+    ((null L)
+     (cond
+       ((= carry 1) (cons 1 acc))
+       (t acc)))
+
+    (t
+     (cond
+       ((= carry 0)
+        (succ_rev (cdr L) 0 (cons (car L) acc)))
+
+       (t
+        (cond
+          ((< (car L) 9)
+           (succ_rev (cdr L) 0 (cons (+ (car L) 1) acc)))
+          (t
+           (succ_rev (cdr L) 1 (cons 0 acc)))))))))
+(defun successor (L)
+  (succ_rev (my_reverse L) 1 nil))
+
+;;8a
+;;return the difference of two sets
+
+;;appears(l1...ln,e)=nil,if n=0
+;;                  true, if l1=e
+;;                   appears(l2...ln,e),else
+
+;;difference_sets(l1..ln,k1..km)=k, if n=0
+;;                               l, if m=0
+;;                               diff(l2...ln,k1...km),if appears(k1...km,l1) true
+;;                               l1 U diff(l2...ln,k1..km), else
+
+
+(defun appears (L e)
+(cond
+ ( (null L) nil)
+ ( (equal (car L) e) t)
+ (t (appears (cdr L) e))
+)
+)
+
+(defun difference_sets( L K)
+(cond
+ ( (null K) L)
+ ( (null L) nil)
+ ( (appears K (car L)) (difference_sets (cdr L) K))
+ (t (cons (car L) (difference_sets (cdr L) K)))
+)
+)
+
+
+;;8b
+;;b) Write a function to reverse a list with its all sublists, on all levels.
+;;reverse_sublists(l1...ln)=[],if n=0
+;;                          reverse_sublist(reverse_list(l1),...ln)   ,if l1-list
+;;                          
+(defun reverse_all (L)
+  (cond
+    ((atom L) L)
+    (t
+     (my_append
+      (reverse_all (cdr L))
+      (list (reverse_all (car L)))))))

@@ -1,0 +1,46 @@
+%Write a predicate to determine the sum of two numbers written in list representation
+list_to_number([],Acc,Acc).
+list_to_number([H|T],Acc,Res):-
+    NewAcc is Acc*10+H,
+    list_to_number(T,NewAcc,Res).
+
+list_to_number(List,Number):-
+    list_to_number(List,0,Number).
+
+
+number_to_list(0, [0]).
+number_to_list(Number, Digits) :-
+    Number > 0,
+    number_to_list_rev(Number, RevDigits),
+    reverse(RevDigits, Digits).
+
+number_to_list_rev(0, []).
+number_to_list_rev(Number, [D|T]) :-
+    Number > 0,
+    D is Number mod 10,
+    N1 is Number // 10,
+    number_to_list_rev(N1, T).
+    
+
+add_numbers(List1,List2,Result):-
+    list_to_number(List1,N1),
+    list_to_number(List2,N2),
+    S is N1+N2,
+    number_to_list(S,Result).
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+add_sublists([],Acc,Acc).
+add_sublists([H|T],Acc,Res):-
+    check_list(H),
+    add_numbers(H,Acc,Result),
+    add_sublists(T,Result,Res).
+add_sublists([H|T],Acc,Res):-
+    \+check_list(H),
+    add_sublists(T,Acc,Res).
+    
+addMain(List,Res):-
+    add_sublists(List,[],Res).
+                

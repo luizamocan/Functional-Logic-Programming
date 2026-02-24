@@ -1,0 +1,52 @@
+
+%reverse_list(List, Accumulator List, Result List)
+% Result List contains the elements from the List in reversed order
+% reverse_list(l1....ln,c)=c, if n=0
+%                        reverse_list(l2...ln,c U l1), otherwise
+% flow model (i,i,o)
+reverse_list([],Res,Res).
+reverse_list([H|T],Res,R):-
+    	reverse_list(T,[H|Res],R).
+
+%reverse_main(List,Result)
+%main function that calls the reverse_list function
+%reverse_main(l1...ln)=reverse_list(l1...ln,[])
+% flow model (i,o)
+reverse_main(L,Res):-
+    reverse_list(L,[],Res).
+
+
+%generate(Left-nr of left parentheses available,Right-nr of right parentheses available,
+%		Accumulator,Result List)
+%builds all valid sequences of parentheses
+%generate(Left,Right,c)=c,if Left=0 and Right=0
+%                      generate(Left-1,Right,'(' U c), if Left>0
+%                      generate(Left,Right-1,')' U c), if Right>Left
+% flow model(i,i,i,o)
+generate(0,0,Acc,Acc).
+generate(Left,Right,Acc,Res):-
+    Left>0,
+    Left1 is Left-1,
+    generate(Left1,Right,['('|Acc],Res).
+
+generate(Left,Right,Acc,Res):-
+    Right>Left,
+    Right1 is Right-1,
+    generate(Left,Right1,[')'|Acc],Res).
+
+%balanced_parantheses(N-nr of total parantheses,Result List)
+%generates all valid strings of balanced parentheses consisting of N total parentheses
+%balanced_parantheses(N)=reverse_main(generate(N/2,N/2,[]))
+%flow model (i,o)
+balanced_parentheses(N,Res):-
+    0 is N mod 2,
+    Pairs is N//2,
+    generate(Pairs,Pairs,[],Rev),
+    reverse_main(Rev,Res).
+
+%balanced_parantheses(4,Res).
+%balanced_parantheses(6,Res).
+%balanced_parantheses(2,Res).
+%balanced_parantheses(7,Res).
+
+   

@@ -1,0 +1,39 @@
+%Determine the product of a number represented as digits in a list to a given digit. 
+list_to_numbers([],Acc,Acc).
+list_to_numbers([H|T],Acc,Number):-
+    NewAcc is Acc*10+H,
+    list_to_numbers(T,NewAcc,Number).
+
+list_to_numbers(List,Number):-
+    list_to_numbers(List,0,Number).
+
+number_to_list_rev(0,[]).
+number_to_list_rev(Number,[Last|Digits]):-
+    Number>0,
+    Last is Number mod 10,
+    Rest is Number // 10,
+    number_to_list_rev(Rest,Digits).
+
+my_reverse([],Acc,Acc).
+my_reverse([H|T],Acc,Res):-
+    my_reverse(T,[H|Acc],Res).
+reverseMain(List,Res):-
+    my_reverse(List,[],Res).
+
+number_to_list(0,[0]).
+number_to_list(Number,Digits):-
+    Number>0,
+    number_to_list_rev(Number,Reversed),
+    reverseMain(Reversed,Digits).
+
+multiply_digit(List,Digit,Res):-
+    list_to_numbers(List,Number),
+    Prod is Digit*Number,
+    number_to_list(Prod,Res).
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+
+    

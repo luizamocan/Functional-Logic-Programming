@@ -1,0 +1,74 @@
+%occurs(List, Element)
+% returns true if element E is in List L
+%occurs(l1l2...ln,E)= true, if l1=E
+%                     occurs(l2...ln,E), otherwise
+%flow model (i,i)
+
+occurs([E|_],E).
+occurs([_|T],E):-
+    occurs(T,E).
+%diff(List1,List2,Result)
+%Result has the elements from Set1 that are not in Set2
+%diff(l1l2..ln,p1p2..pm)= empty set, if List1 is empty
+%                        diff(l2...ln,p1p2...pm), if l1 occurs in List2
+%                        l1 U diff(l2...ln,p1...pm), otherwise
+%flow model (i,i,o)
+diff([],_,[]).
+diff([H|T],Set2,Res):-
+    occurs(Set2,H),
+    !,
+    diff(T,Set2,Res).
+
+diff([H|T],Set2,[H|Res]):-
+    \+ occurs(Set2,H),
+    diff(T,Set2,Res).
+
+%occurs([1,2,3],3). true
+%occurs([],2). false
+%occurs[1,2,3], 4). false
+%
+%diff([],[1,2,3],Res). Res=[]
+%diff([1,2,3],[1,2,3],Res). Res=[]
+%diff([1,2,3,4],[2,3,4],Res). Res=[1]
+%diff([2,3,4],[3,4,5],Res). Res=[2]
+
+
+
+
+
+
+% add(List1,List2,Result)
+% in Result there are the elements from List1 followed by the elements from List2
+% add(l1l2..ln,p1p2..pm)=p1p2...pm, if List1 is empty(n=0)
+%			 l1 U add(l2...ln,p1...pm), otherwise
+%flow model (i,i,o)
+
+add([],L,L).
+add([H|T],L,[H|R]):-
+      add(T,L,R).
+
+%add_after_even(List,Result)
+% in Result there is after every even element from List1 a value 1
+% add_after_even(l1l2...ln)= empty set, if the list is empty(n=0)
+%                            l1 U add_after_even(l2...ln), if l1 is odd
+%                            l1 U 1 U add_after_even(l2...ln), if l1 is even
+%flow model (i,o)
+
+add_after_even([],[]).
+add_after_even([H|T],Res):-
+      0 is H mod 2,
+      add_after_even(T,Res1),
+      add([H,1],Res1,Res).
+add_after_even([H|T],Res):-
+      1 is H mod 2,
+      add_after_even(T,Res1),
+      add([H],Res1,Res).
+
+%add([],[],Res). Res=[]
+%add([],[1,2,3],Res). Res=[1,2,3]
+%add([1,2,3],[],Res). Res=[1,2,3]
+%add([1,2,3],[4,5],Res). Res=[1,2,3,4,5]
+%add_after_even([],Res). Res=[]
+%add_after_even([3,5,7],Res). Res=[]
+%add_after_even([2,3,4,5],Res). Res=[2,1,3,4,1,5]
+%add_after_even([2,4,6],Res). Res=[2,1,4,1,6,1]

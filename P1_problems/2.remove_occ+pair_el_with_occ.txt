@@ -1,0 +1,31 @@
+remOcc([],_,[]).
+remOcc([H|T],X,[H|Res]):-
+    H=\=X,
+    remOcc(T,X,Res).
+remOcc([H|T],X,Res):-
+    H=:=X,
+    remOcc(T,X,Res).
+    
+nrOcc([],_,0).
+nrOcc([H|T],X,Res):-
+    H=:=X,
+    nrOcc(T,X,NewRes),
+    Res is NewRes+1.
+
+nrOcc([H|T],X,Res):-
+    H=\=X,
+    nrOcc(T,X,Res).
+
+remAll([],_,[]).
+remAll([H|T],X,Res):-
+    H=:=X,
+    remAll(T,X,Res).
+remAll([H|T],X,[H|Res]):-
+    H=\=X,
+    remAll(T,X,Res).
+
+numberatom([],[]).
+numberatom([H|T],[[H,Nr]| Res]):-
+    nrOcc([H|T],H,Nr),
+    remAll(T,H,Res1),
+    numberatom(Res1,Res).

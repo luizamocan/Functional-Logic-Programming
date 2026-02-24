@@ -1,0 +1,35 @@
+%. Transform a list in a set, in the order of the last occurrences of elements. 
+%Eg.: [1,2,3,1,2] is transformed in [3,1,2].
+
+appear([E|_],E).
+appear([_|T],E):-
+    appear(T,E).
+
+transform_set([],[]).
+transform_set([H|T],Res):-
+    appear(T,H),
+    transform_set(T,Res).
+
+transform_set([H|T],[H|Res]):-
+    \+appear(T,H),
+    transform_set(T,Res).
+    
+%Define a predicate to determine the greatest common divisor of all numbers in a list
+cmmdc(A,A,A).
+cmmdc(A,B,Res):-
+    A>B,
+    Dif is A-B,
+    cmmdc(Dif,B,Res).
+cmmdc(A,B,Res):-
+    A<B,
+    Dif is B-A,
+    cmmdc(A,Dif,Res).
+
+cmmdcList([],Acc,Acc).
+cmmdcList([H|T],Acc,Res):-
+    cmmdc(H,Acc,Result),
+    cmmdcList(T,Result,Res).
+
+cmmdcMain([H|T],Res):-
+    cmmdcList([H|T],H,Res).
+

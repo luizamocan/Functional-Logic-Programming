@@ -1,0 +1,33 @@
+nrOcc([],_,0).
+nrOcc([H|T],X,Res):-
+    H=:=X,
+    nrOcc(T,X,NewRes),
+    Res is NewRes+1.
+nrOcc([H|T],X,Res):-
+    H=\=X,
+    nrOcc(T,X,Res).
+
+test_set([]).
+test_set([H|T]):-
+    nrOcc([H|T],H,Res),
+    Res is 1,
+    test_set(T).
+
+
+remove_n([], _, _, []).  
+remove_n([X|T], X, N, Res) :-
+    N > 0,
+    N1 is N - 1,
+    remove_n(T, X, N1, Res).
+remove_n([H|T], X, N, [H|Res]) :-
+    H =\= X,
+    remove_n(T, X, N, Res).
+remove_n([X|T],X,N,[X|Res]):-
+    N is 0,
+    remove_n(T,X,N,Res).
+remove_main(List,X,Res):-
+    remove_n(List,X,3,Res).
+
+
+    
+    

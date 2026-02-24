@@ -1,0 +1,30 @@
+
+
+insert_position([], _, _, E, [E]) :- !.  
+insert_position([H|T], Pos_c, N, E, [E,H|T]) :-
+    Pos_c =:= N, !.
+insert_position([H|T], Pos_c, N, E, [H|Res]) :-
+    Pos_c < N,
+    NewPos is Pos_c + 1,
+    insert_position(T, NewPos, N, E, Res).
+insert_main(List, N, E, Res) :-
+    insert_position(List, 0, N, E, Res).
+
+
+cmmdc(A,A,A).
+cmmdc(A,B,Res):-
+    A>B,
+    Dif is A-B,
+    cmmdc(Dif,B,Res).
+cmmdc(A,B,Res):-
+    A<B,
+    Dif is B-A,
+    cmmdc(A,Dif,Res).
+
+cmmdcList([],Acc,Acc).
+cmmdcList([H|T],Acc,Res):-
+    cmmdc(H,Acc,Result),
+    cmmdcList(T,Result,Res).
+
+cmmdc_main([H|T],Result):-
+    cmmdcList([H|T],H,Result).

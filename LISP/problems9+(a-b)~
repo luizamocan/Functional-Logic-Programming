@@ -1,0 +1,20 @@
+;;9b.b) Write a function to replace an element E by all elements of a list L1 at all levels of a given list L
+;;replace_element(l1...ln,e,k)=[],if n=0
+;;                              (k1...km)U replace_element(l2...ln,e,k)  ,if l1-atom and l1=e
+;;                              replace_element(l2...ln,e,k), if l1-atom
+;;                              replace_element(l1,e,k) U replace_element(l2...ln,e,k)
+
+(defun replace_element_with_list (L e K)
+  (cond
+    ((null L) nil)
+
+    ((atom (car L))
+     (cond
+       ((equal (car L) e)
+        (my_append K (replace_element_with_list (cdr L) e K)))
+       (t
+        (cons (car L) (replace_element_with_list (cdr L) e K)))))
+
+    (t
+     (cons (replace_element_with_list (car L) e K)
+           (replace_element_with_list (cdr L) e K)))))

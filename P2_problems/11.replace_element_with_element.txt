@@ -1,0 +1,61 @@
+%Replace all occurrences of an element from a list with another element e
+%replace(List,Element,Value to replace,Result List)
+replace([],_,_,[]).
+replace([H|T],E,Val,[Val|Res]):-
+    H=:=E,
+    replace(T,E,Val,Res).
+replace([H|T],E,Val,[H|Res]):-
+    H=\=E,
+    replace(T,E,Val,Res).
+
+max_nr(A,A,A).
+max_nr(A,B,A):-
+    A>B.
+max_nr(A,B,B):-
+    A<B.
+maxList([],Acc,Acc).
+maxList([H|T],Acc,Res):-
+    max_nr(Acc,H,NewAcc),
+    maxList(T,NewAcc,Res).
+
+maxMain(List,Res):-
+    maxList(List,0,Res).
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+max_hetero_list([],Acc,Acc).
+max_hetero_list([H|T],Acc,Res):-
+    check_list(H),
+    maxMain(H,ResultList),
+    max_nr(Acc,ResultList,NewAcc),
+    max_hetero_list(T,NewAcc,Res).
+max_hetero_list([H|T],Acc,Res):-
+    \+check_list(H),
+    max_nr(H,Acc,NewAcc),
+    max_hetero_list(T,NewAcc,Res).
+
+maxListMain(List,Res):-
+    max_hetero_list(List,0,Res).
+
+
+replace_global_max(List,Result):-
+    maxListMain(List,GlobalMax),
+    replace_global_max(List,GlobalMax,Result).
+
+replace_global_max([],_,[]).
+replace_global_max([H|T],GlobalMax,[H|Res]):-
+    \+check_list(H),
+    replace_global_max(T,GlobalMax,Res).
+replace_global_max([H|T],GlobalMax,[Result|Res]):-
+    check_list(H),
+    maxMain(H,LocalMax),
+    replace(H,LocalMax,GlobalMax,Result),
+    replace_global_max(T,GlobalMax,Res).
+
+    
+    
+    
+
+

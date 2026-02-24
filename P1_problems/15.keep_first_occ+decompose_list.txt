@@ -1,0 +1,64 @@
+%a. Write a predicate to transform a list in a set, considering the first occurrence. 
+%Eg: [1,2,3,1,2] is transform in [1,2,3].
+%b. Write a predicate to decompose a list in a list respecting the following: 
+%[list of even numbers list of odd 
+%numbers] and also return the number of even numbers and the numbers of odd numbers
+
+
+%appear(List,Element)
+%returns true if E appears in the List,false otherwise
+%flow model (i,i)
+%appear(l1...ln,e)=true,if l1=e
+%                  appear(l2...ln,e),otherwise
+appear([E|_],E).
+appear([_|T],E):-
+    appear(T,E).
+
+%remAll(List,E,Result)
+%Result has the List without all of the occurences of E
+%flow model (i,i,o)
+%remALl(l1...ln,e)=[],if n=0
+%                 remAll(l2...ln,e), if l1!=e
+%                l1 U remAll(l2...ln,e),otherwise
+remAll([],_,[]).
+remAll([H|T],E,Res):-
+    H=:=E,
+    remAll(T,E,Res).
+remAll([H|T],E,[H|Res]):-
+    H=\=E,
+    remAll(T,E,Res).
+
+%transform(List,Result)
+%Result has the List with the first occ of each element
+%flow model (i,o)
+%transform(l1...ln)=[],if n=0
+%                   transform(remAll(l2...ln,l1)) ,if appear(l2...ln,l1)=True
+%                   transform(l2...ln),otherwise
+transform([],[]).
+transform([H|T],[H|Res]):-
+    appear(T,H),
+    remAll(T,H,Result),
+    transform(Result,Res).
+
+transform([H|T],[H|Res]):-
+    \+appear(T,H),
+    transform(T,Res).
+
+
+%decompose(List,ListOdd,ListEven,NrOdd,NrEven)
+%returns the list of odd nr,list of even nr,nr of odds,nr of evens
+%flow model(i,o,o,o,o)
+%decompose(l1....ln)=[[],[]],0,0,  if n=0
+%                    decompose(l2...ln,Odds,l1UEvens,NrOdd,NrEvens+1),if l1 even
+%                    decompose(l2...ln,l1UOdds,Evens,NrOdd+1,NrEven), if l1 odd
+decompose([],[[],[]],0,0).
+decompose([H|T],[Odds,[H|Evens]],NO,NE):-
+    0 is H mod 2,
+    decompose(T,[Odds,Evens],NO,NewEven),
+    NE is NewEven+1.
+decompose([H|T],[[H|Odds],Evens],NO,NE):-
+    1 is H mod 2,
+    decompose(T,[Odds,Evens],NewOdd,NE),
+    NO is NewOdd+1.
+
+    

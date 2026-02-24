@@ -1,0 +1,21 @@
+appears([E|_],E).
+appears([_|T],E):-
+        appears(T,E).
+
+diff_sets([],_,[]).
+diff_sets([H|T],List2,Res):-
+        appears(List2,H),
+        diff_sets(T,List2,Res).
+        
+diff_sets([H|T],List2,[H|Res]):-
+        \+appears(List2,H),
+        diff_sets(T,List2,Res).
+    	
+add_after_even([],[]).
+add_after_even([H|T],[H|Res]):-
+    1 is H mod 2,
+    add_after_even(T,Res).
+
+add_after_even([H|T],[H,1|Res]):-
+    0 is H mod 2,
+    add_after_even(T,Res).

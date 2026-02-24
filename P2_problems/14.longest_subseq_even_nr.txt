@@ -1,0 +1,48 @@
+
+is_even(X) :- 0 is X mod 2.
+
+% Find all sequences of consecutive even numbers
+sequences([], []).
+sequences([H|T], [Seq|Rest]) :-
+    is_even(H),
+    take_evens([H|T], Seq, Remaining),
+    sequences(Remaining, Rest).
+sequences([H|T], Rest) :-
+    \+ is_even(H),
+    sequences(T, Rest).
+
+% take_evens: extract consecutive even numbers from start of list
+take_evens([], [], []).
+take_evens([H|T], [H|Evens], Remaining) :-
+    is_even(H),
+    take_evens(T, Evens, Remaining).
+take_evens([H|T], [], [H|T]) :-
+    \+ is_even(H).
+
+
+length_of([], 0).
+length_of([_|T], N) :-
+    length_of(T, N1),
+    N is N1 + 1.
+
+% Find maximum length sequence
+max_sequence([], []).
+max_sequence([H|T], Max) :-
+    max_sequence_helper(T, H, Max).
+
+max_sequence_helper([], Current, Current).
+max_sequence_helper([H|T], Current, Max) :-
+    length_of(H, LenH),
+    length_of(Current, LenCurrent),
+    LenH > LenCurrent,
+    max_sequence_helper(T, H, Max).
+max_sequence_helper([H|T], Current, Max) :-
+    length_of(H, LenH),
+    length_of(Current, LenCurrent),
+    LenH =< LenCurrent,
+    max_sequence_helper(T, Current, Max).
+
+
+longest_even_sequence(List, Result) :-
+    sequences(List, Seqs),
+    max_sequence(Seqs, Result).

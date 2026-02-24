@@ -1,0 +1,40 @@
+;;my_append(List 1, List 2)
+;;function that appends 2 lists
+;;my_append(l1...ln,k1...km)=k1...km, if n=0
+;;                          l1 U my_append(l2...ln,k1...km),else
+(defun my_append (L K)
+  (cond
+    ((null L) K)
+    (t (cons (car L) (my_append (cdr L) K)))))
+
+;;append-many(l1...ln)
+;;function that appends many lists one  (l1,l2..,ln lists)
+;;append-many(l1...ln)=[], if n=0
+;;                       my_append(l1,append-many(l2...ln)),else
+(defun append-many (lists)
+  (cond
+    ((null lists) nil)
+    (t (my_append (car lists) (append-many (cdr lists))))))
+
+
+;;substitute-all (Element E, List that is substituted with, List in which we substitute)
+;;function  that substitutes an element E with all elements of a list K at all levels of a given list L=l1...ln
+;;substitute-all (e,K,l1...ln)= k,if list-atom and  equal to e 
+;;                              (L), if L-atom and not equal to e
+;;                              append-many(substitute-all(e K li )), li=l1...ln,i=1,n
+(defun substitute-all (e K l)
+  (cond
+    ((atom l)
+     (cond
+       ((equal l e) K)
+       (t (list l))))
+       
+    (t
+     (append-many
+      (mapcar #'(lambda (a)
+                  (cond
+                    ((listp a) (list (substitute-all e K a)))
+                    (t (substitute-all e K a))))
+              l)))))
+
+(print (substitute-all 'a '(1 2) '(a (b a) c a)))

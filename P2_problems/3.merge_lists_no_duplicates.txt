@@ -1,0 +1,44 @@
+% Merge two sorted lists with removing the double values.
+merge_sort([],[],[]).
+merge_sort([H|T],[],[H|Res]):-
+    merge_sort(T,[],Res).
+merge_sort([],[H|T],[H|Res]):-
+    merge_sort([],T,Res).
+merge_sort([H1|T1],[H2|T2],[H1|Res]):-
+    H1<H2,
+    merge_sort(T1,[H2|T2],Res).
+merge_sort([H1|T1],[H2|T2],[H2|Res]):-
+    H1>H2,
+    merge_sort([H1|T1],T2,Res).
+merge_sort([H1|T1],[H1|T2],[H1|Res]):-
+    merge_sort(T1,T2,Res).
+
+check_list([]).
+check_list([_|T]) :- 
+    check_list(T).
+
+appear([E|_],E).
+appear([_|T],E):-
+    appear(T,E).
+
+remove_duplicates([],[]).
+remove_duplicates([H|T],Res):-
+    appear(T,H),
+    remove_duplicates(T,Res).
+remove_duplicates([H|T],[H|Res]):-
+    \+appear(T,H),
+    remove_duplicates(T,Res).
+
+merge_sublist([],Acc,Acc).
+merge_sublist([H|T],Acc,Res):-
+    check_list(H),
+    remove_duplicates(H,Hclean),
+    merge_sort(Hclean,Acc,Result),
+    merge_sublist(T,Result,Res).
+
+merge_sublist([H|T],Acc,Res):-
+    \+check_list(H),
+    merge_sublist(T,Acc,Res).
+
+mergeMain(List,Res):-
+    merge_sublist(List,[],Res).

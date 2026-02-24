@@ -1,0 +1,71 @@
+%check_list(List)
+%returns True if the parameter is a list, false otherwise
+%flow model (i)
+check_list([]).
+check_list([_|_]).
+
+%reverse_list(List, Accumulator List, Result List)
+% Result List contains the elements from the List in reversed order
+% reverse_list(l1....ln,c)=c, if n=0
+%                        reverse_list(l2...ln,c U l1), otherwise
+% flow model (i,i,o)
+reverse_list([],Res,Res).
+reverse_list([H|T],Res,R):-
+    reverse_list(T,[H|Res],R).
+
+%reverse_main(List,Result)
+%main function that calls the reverse_list function
+% flow model (i,o)
+reverse_main(L,Res):-
+    reverse_list(L,[],Res).
+
+
+%successor_list(List,Result List)
+%Return List has the successor of the number represented by the List of digits
+%successor_list(l1...ln)= [1], if n=0
+%                        [0]+successor_list(l2....ln), if l1=9
+%                        [l1+1]+successor_list(l2...ln), otherwise
+% flow model (i,o)
+successor_list([],[1]).
+successor_list([9|T],[0|R]):-
+    successor_list(T,R).
+successor_list([H|T],[H1|T]):-
+    H<9,
+    H1 is H+1.
+
+%add_one(List,Result)
+%main function that reverse the List, call the successor_list function and reverses it back
+%flow model (i,o)
+add_one(List,Result):-
+    reverse_main(List,Res),
+    successor_list(Res,Ress),
+    reverse_main(Ress,Result).
+
+
+%successor_sublist(List, Result List)
+%Result List has the successor of a sublist inside the List, considered as a number
+%successor_sublist(l1...ln)= [], if l1=[]
+%                          add_one(l1) U successor_sublist(l2..ln), if l1 is a list
+%                          successor_sublist(l2...ln), if l1 is not a list
+% flow model (i,o)
+successor_sublist([],[]).
+successor_sublist([H|T],[H1|R]):-
+    check_list(H),
+    add_one(H,H1),
+    successor_sublist(T,R).
+successor_sublist([H|T],[H|R]):-
+    \+ check_list(H),
+    successor_sublist(T,R).
+
+%reverse_main([],Res).  Res=[]
+%reverse_main([1,2,3],Res). Res=[3,2,1]
+%
+%add_one([],Res). Res=[1]
+%add_one([1,2,3],Res). Res=[1,2,4]
+%add_one([1,5,9],Res). Res=[1,6,0]
+%add_one([6,9,9],Res). Res=[7,0,0]
+%
+%successor_sublist([],Res). Res=[]
+%successor_sublist([1,2,5,[5,9],6,9,[1,2]],Res). Res=[1,2,5,[6,0],6,9,[1,3]]
+%successor_sublist([1,2,3],Res). Res=[1,2,3]
+%successor_sublist([[1,2],[5,9],[1,5,9]],Res).  Res=[[1,3],[6,0],[1,6,0]]

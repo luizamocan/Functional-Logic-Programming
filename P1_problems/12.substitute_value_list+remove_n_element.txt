@@ -1,0 +1,28 @@
+%Write a predicate to substitute in a list a value with all the elements of another list.
+%ex:1,2,4,1,5  1  [n,o]
+
+%add_list(List1,List2,Res).
+add_list([],List2,List2).
+add_list([H|T],List2,[H|Res]):-
+    add_list(T,List2,Res).
+    
+         
+%substitute(List,Val,List,Res)         
+substitute([],_,_,[]).
+substitute([H|T],Val,List2,Res):-
+    Val==H,
+    substitute(T,Val,List2,Rest),
+    add_list(List2,Rest,Res).
+
+
+substitute([H|T],Val,List2,[H|Res]):-
+    Val\==H,
+    substitute(T,Val,List2,Res).
+
+%remove the n th element from a list
+remove([H|T],0,[H|T]).
+remove([_|T],1,T).
+remove([H|T],N,[H|Res]):-
+    N>1,
+    N1 is N-1,
+    remove(T,N1,Res).

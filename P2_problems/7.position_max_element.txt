@@ -1,0 +1,48 @@
+% Determine the position of the maximal element of a linear list.
+%Eg.: maxpos([10,14,12,13,14], L) produces L = [2,5].
+
+max_nr(A,A,A).
+max_nr(A,B,A):-
+    A>B.
+max_nr(A,B,B):-
+    A<B.
+
+maxList([],Acc,Acc).
+maxList([H|T],Acc,Res):-
+    max_nr(H,Acc,NewAcc),
+    maxList(T,NewAcc,Res).
+
+maxMain(List,Res):-
+    maxList(List,0,Res).
+
+find_max([],_,_,[]).
+find_max([H|T],Pos,Max,[Pos|Res]):-
+    NewPos is Pos+1,
+    H=:=Max,
+    find_max(T,NewPos,Max,Res).
+find_max([H|T],Pos,Max,Res):-
+    NewPos is Pos+1,
+    H=\=Max,
+    find_max(T,NewPos,Max,Res).
+
+findMain(List,Max,Res):-
+    find_max(List,1,Max,Res).
+    
+posMax([],[]).
+posMax([H|T],Res):-
+    maxMain([H|T],MaxElement),
+    findMain([H|T],MaxElement,Res).
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+max_sublist([],[]).
+max_sublist([H|T],[Result|Res]):-
+    check_list(H),
+    posMax(H,Result),
+    max_sublist(T,Res).
+
+max_sublist([H|T],[H|Res]):-
+    \+check_list(H),
+    max_sublist(T,Res).

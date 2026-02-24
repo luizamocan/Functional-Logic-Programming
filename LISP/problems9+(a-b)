@@ -1,0 +1,173 @@
+;;9b.b) Write a function to replace an element E by all elements of a list L1 at all levels of a given list L
+;;replace_element(l1...ln,e,k)=[],if n=0
+;;                              (k1...km)U replace_element(l2...ln,e,k)  ,if l1-atom and l1=e
+;;                              replace_element(l2...ln,e,k), if l1-atom
+;;                              replace_element(l1,e,k) U replace_element(l2...ln,e,k)
+
+(defun replace_element_with_list (L e K)
+  (cond
+    ((null L) nil)
+
+    ((atom (car L))
+     (cond
+       ((equal (car L) e)
+        (my_append K (replace_element_with_list (cdr L) e K)))
+       (t
+        (cons (car L) (replace_element_with_list (cdr L) e K)))))
+
+    (t
+     (cons (replace_element_with_list (car L) e K)
+           (replace_element_with_list (cdr L) e K)))))
+
+;;10b Write a function to replace the first occurence of an element E in a given list with an other element o.
+;;replace_first_occ(l1...ln,e,o,pos)=[],if n=0
+;;                                   o U replace_first_occ(l2...ln,e,o,pos-1)   ,if l1=e and pos=1
+;;                                   l1 U replace_first_occ(l2...ln,e,o,pos),else
+
+(defun replace_first_occ (L e o pos)
+(cond
+ ( (null L) nil)
+ ( (and (equal (car L) e) (= pos 1)) (cons o (replace_first_occ (cdr L) e o (- pos 1))))
+ (t (cons (car L) (replace_first_occ (cdr L) e o pos)))
+
+)
+)
+
+;;12b max element of all numerical atoms,an any level
+(defun max_all_level (L c)
+(cond
+ ( (null L) c)
+ ( (atom (car L))
+   (cond
+       ( (numberp (car L)) (max_all_level (cdr L) (max (car L) c)))
+       ( t (max_all_level (cdr L) c))
+    )
+)
+( (listp (car L)) (max_all_level (cdr L) (max (max_all_level (car L) (car (car L))))))
+)
+)
+   
+;;13a A linear list is given. Eliminate from the list all elements from N to N steps, N-given.
+(defun eliminateN (L N pos)
+(cond
+ ( (null L) nil)
+ ( (equal (mod pos N) 0) (eliminateN (cdr L) N (+ pos 1)))
+ ( t (cons (car L) (eliminateN (cdr L) N (+ pos 1))))
+)
+)
+
+;;13b b) Write a function to test if a linear list of integer numbers has a "valley" aspect (a list has a valley
+;;aspect if the items decrease to a certain point and then increase. Eg. 10 8 6 17 19 20). A list must have
+;;at least 3 elements to fullfill this condition.
+
+;;0-decreasing 1-increasing
+(defun valley (L)
+(cond
+ ( (or (null L) (null (cdr L)) ( null (cddr L))) nil)
+ ( (< (car L) (cadr L) ) nil)
+ (t (valley_aux L 0))
+)
+)
+
+(defun valley_aux (L state)
+(cond 
+ ( (null (cadr L) ) t)
+ (  (= state 0)
+    (cond
+       ( (< (car L) (cadr L) ) (valley_aux (cdr L) 1))
+       ( (> (car L) (cadr L) ) (valley_aux (cdr L) 0))
+       ( t nil)
+       )
+    )
+( (= state 1)
+  (cond
+      ( (< (car L) (cadr L)) (valley_aux (cdr L) 1))
+      ( t nil)
+   )
+)
+)
+)
+
+;;14a  Write a function to return the union of two sets
+;;union_sets(l1...ln,k1...km)=k1...km,if n=0
+;;                             union_sets(l2...ln,k1...km), if l1 appears in K
+;;                             l1 U union_sets(l2...ln,l1..km),else
+
+;;appears(l1...ln,e)=nil, if n=0
+;;                   true, if l1=e
+;;                   appears(l2...ln,e),else
+
+(defun appears (L e)
+(cond
+ ( (null L) nil)
+ ( (equal (car L) e) t)
+ ( t (appears (cdr L) e ))
+)
+)
+
+(defun union_sets (L K)
+(cond
+ ( (null L) K)
+ ( (appears K (car L)) (union_sets (cdr L) K))
+ ( t (cons (car L) (union_sets (cdr L) K)))
+)
+)
+
+;;14b b) Write a function to return the product of all numerical atoms in a list, at any level
+;;product_all_level(l1...ln,c)=c,if n=0
+;;                              product_all_level(l2..ln,c*l1) ,if l1-atom and nr
+;;                              product_all_level(l2...ln,c), if l1-atom
+;;                             product_all_level(l2...ln,c*product_all_level(l1,1) ,if l1-lista
+
+(defun product_all_level (L c)
+(cond
+ ( (null L) c)
+ ( (atom (car L))
+     (cond
+       ( (numberp (car L)) (product_all_level (cdr L) (* c (car L))))
+       ( t (product_all_level (cdr L) c))
+     )
+  )
+ (t (product_all_level (cdr L) (* c (product_all_level (car L) 1))))
+
+)
+)
+
+;;15a  Write a function to insert an element E on the n-th position of a linear list
+
+(defun my_append (L K)
+(cond
+	( (null L) K)
+	(t (cons (car L) (my_append (cdr L) K)))
+
+)
+)
+(defun insert_posN (L E N)
+(cond
+ ( (null L) nil)
+ ( (= N 1) (my_append (my_append (list E) (list (car L))) (insert_posN (cdr L) E  (- N 1))))
+ (t (cons (car L) (insert_posN (cdr L) E (- N 1))))
+
+)
+)
+
+;;15b   Write a function to return the sum of all numerical atoms of a list, at any level
+                            
+;;sum_all_level(l1...ln,c)=c,if n=0
+;;                             sum_all_level(l2..ln,c+l1) ,if l1-atom and nr
+;;                             sum_all_level(l2...ln,c), if l1-atom
+;;                             sum_all_level(l2...ln,c+product_all_level(l1,0) ,if l1-lista
+
+(defun sum_all_level (L c)
+(cond
+ ( (null L) c)
+ ( (atom (car L))
+     (cond
+       ( (numberp (car L)) (sum_all_level (cdr L) (+ c (car L))))
+       ( t (sum_all_level (cdr L) c))
+     )
+  )
+ (t (sum_all_level (cdr L) (+ c (sum_all_level (car L) 0))))
+
+)
+)

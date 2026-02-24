@@ -1,0 +1,35 @@
+%define a predicate to write twice in list every prime number
+check_prime(N) :-
+    N > 1,
+    \+ has_divisor(N, 2).
+has_divisor(N, D) :-
+    D * D =< N,
+    N mod D =:= 0.       
+has_divisor(N, D) :-
+    D * D =< N,
+    D1 is D + 1,
+    has_divisor(N, D1).  
+
+duplicate_prime([],[]).
+duplicate_prime([H|T],[H,H |Res]):-
+    check_prime(H),
+    duplicate_prime(T,Res).
+duplicate_prime([H|T],[H|Res]):-
+    \+check_prime(H),
+    duplicate_prime(T,Res).
+
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+duplicate_sublist([],[]).
+duplicate_sublist([H|T],[Result|Res]):-
+    check_list(H),
+    duplicate_prime(H,Result),
+    duplicate_sublist(T,Res).
+
+duplicate_sublist([H|T],[H|Res]):-
+    \+check_list(H),
+    duplicate_sublist(T,Res).
+

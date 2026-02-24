@@ -1,0 +1,36 @@
+appears([E|_],E).
+appears([_|T],E):-
+    appears(T,E).
+
+rem_el([],_,[]).
+rem_el([H|T],X,Res):-
+    H=:=X,
+    rem_el(T,X,Res).
+rem_el([H|T],X,[H|Res]):-
+    H=\=X,
+    rem_el(T,X,Res).
+
+union_sets([],Set2,Set2).
+union_sets([H|T],Set2,[H|Res]):-
+    appears(Set2,H),
+    rem_el(Set2,H,Sol),
+    union_sets(T,Sol,Res).
+union_sets([H|T],Set2,[H|Res]):-
+    \+appears(Set2,H),
+    union_sets(T,Set2,Res).
+    
+conc_sets([],L,L).
+conc_sets([H|T],L,[H|Res]):-
+    conc_sets(T,L,Res).
+pair_element(_,[],[]).
+pair_element(E,[H|T],[[E,H]|Res]):-
+    pair_element(E,T,Res).
+
+all_pairs([],[]).
+all_pairs([_],[]).
+all_pairs([H|T],Res):-
+    pair_element(H,T,PairsH),
+    all_pairs(T,PairsT),
+    conc_sets(PairsH,PairsT,Res).
+    
+    

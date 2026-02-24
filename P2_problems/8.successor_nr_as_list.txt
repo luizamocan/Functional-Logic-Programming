@@ -1,0 +1,51 @@
+% Determine the successor of a number represented as digits in a list.
+%Eg.: [1 9 3 5 9 9] --> [1 9 3 6 0 0]
+myReverse([],Acc,Acc).
+myReverse([H|T],Acc,Res):-
+    myReverse(T,[H|Acc],Res).
+reverseMain(List,Res):-
+    myReverse(List,[],Res).
+
+list_to_number([],Acc,Acc).
+list_to_number([H|T],Acc,Res):-
+    NewAcc is Acc*10+H,
+    list_to_number(T,NewAcc,Res).
+
+list_to_number(List,Number):-
+    list_to_number(List,0,Number).
+
+number_to_list_rev(0,[]).
+number_to_list_rev(Number,[N1|Res]):-
+    Number>0,
+    N1 is Number mod 10,
+    Rest is Number // 10,
+    number_to_list_rev(Rest,Res).
+
+number_to_list(Number,List):-
+    number_to_list_rev(Number,Reversed),
+    reverseMain(Reversed,List).
+
+successor(List,Res):-
+    list_to_number(List,Number),
+    Succ is Number+1,
+    number_to_list(Succ,Res).
+
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+successor_sublist([],[]).
+successor_sublist([H|T],[Result|Res]):-
+    check_list(H),
+    successor(H,Result),
+    successor_sublist(T,Res).
+
+successor_sublist([H|T],[H|Res]):-
+    \+check_list(H),
+    successor_sublist(T,Res).
+
+
+
+
+

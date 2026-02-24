@@ -1,0 +1,47 @@
+%a. For a list of integer number, write a predicate to add in list after 1-st, 3-rd, 7-th, 15-th element a given value
+%2^k-1 so the number+1 must be a power of 2 
+
+power_of_two(1).
+power_of_two(Number):-
+    Number>1,
+    Number mod 2=:=0,
+    N1 is Number//2,
+    power_of_two(N1).
+
+check_position(1).
+check_position(Number):-
+    Number>1,
+    NewN is Number+1,
+    power_of_two(NewN).
+
+insert_positions([], _, _, []).
+insert_positions([H|T], E, Pos, [H,E|Res]) :-
+    check_position(Pos),
+    Pos1 is Pos + 1,
+    insert_positions(T, E, Pos1, Res).
+insert_positions([H|T], E, Pos, [H|Res]) :-
+    \+ check_position(Pos),
+    Pos1 is Pos + 1,
+    insert_positions(T, E, Pos1, Res).
+
+insert_positions_main(List, E, Res) :-
+    insert_positions(List, E, 1, Res).
+
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+process_hetero([], _, []).
+process_hetero([H|T], Prev, [NewSub|Res]) :-
+    check_list(H),                      
+    insert_positions_main(H, Prev, NewSub),
+    process_hetero(T, Prev, Res).
+
+process_hetero([H|T], _, [H|Res]) :-
+    \+check_list(H),                       
+    process_hetero(T, H, Res).
+
+hetero_main([H|T], Res) :-
+    \+check_list(H),
+    process_hetero([H|T], H, Res).

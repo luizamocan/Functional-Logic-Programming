@@ -1,0 +1,46 @@
+nrOcc([],_,0).
+nrOcc([H|T],X,Res):-
+    H=:=X,
+    nrOcc(T,X,NewRes),
+    Res is NewRes+1.
+
+nrOcc([H|T],X,Res):-
+    H=\=X,
+    nrOcc(T,X,Res).
+
+remAll([],_,[]).
+remAll([H|T],X,Res):-
+    H=:=X,
+    remAll(T,X,Res).
+remAll([H|T],X,[H|Res]):-
+    H=\=X,
+    remAll(T,X,Res).
+
+repetitive([],[]).
+repetitive([H|T],Res):-
+    nrOcc([H|T],H,Nr),
+    Nr>1,
+    remAll([H|T],H,Result),
+    repetitive(Result,Res).
+
+repetitive([H|T],[H|Res]):-
+    nrOcc([H|T],H,Nr),
+    Nr=:=1,
+    repetitive(T,Res).
+max_nr(A,A,A).
+max_nr(A,B,A):-
+    A>B.
+max_nr(A,B,B):-
+    B>A.
+
+max_el([],Acc,Acc).
+max_el([H|T],Acc,Res):-
+    max_nr(H,Acc,Result),
+    max_el(T,Result,Res).
+maxList(List,Res):-
+    max_el(List,0,Res).
+
+remMax([],[]).
+remMax(List, Res) :-
+    maxList(List, Max),
+    remAll(List, Max, Res).

@@ -1,0 +1,46 @@
+%add after each element the divisor of the element(without 1 and element)
+add_end([],Set2,Set2).
+add_end([H|T],Set2,[H|Res]):-
+    add_end(T,Set2,Res).
+
+
+find_divisor(N,D,[]):-
+    D>=N,!.
+
+find_divisor(N,D,[D|Res]):-
+    N mod D =:=0,
+    D<N,
+    Next is D+1,
+    find_divisor(N,Next,Res).
+
+find_divisor(N,D,Res):-
+    N mod D=\=0,
+    Next is D+1,
+    find_divisor(N,Next,Res).
+
+list_divisors(Number,[]):-
+    Number<4,!.
+
+list_divisors(Number,Res):-
+    find_divisor(Number,2,Res).
+
+insert_divisors([],[]).
+insert_divisors([H|T],Res):-
+    list_divisors(H,Result),
+    insert_divisors(T,TailRes),
+    add_end([H|Result],TailRes,Res).
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+
+insert_sublist([],[]).
+insert_sublist([H|T],[Result|Res]):-
+    check_list(H),
+    insert_divisors(H,Result),
+    insert_sublist(T,Res).
+insert_sublist([H|T],[H|Res]):-
+    \+check_list(H),
+    insert_sublist(T,Res).
+

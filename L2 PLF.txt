@@ -1,0 +1,98 @@
+;;find_left(tree,nr of nodes,nr of edges)
+;;auxiliary function to return the left-subtree that starts from the 3rd element 
+;;find_left(l1l2...ln,nr_nodes,nr_edges)=[],if n=0
+;;                                      [],if nr_nodes=nr_edges+1 
+;;                                      l1 U l2 U find_left(l3...ln,nr_nodes+1,nr_edges+l2),otherwise
+(defun find_left (tree nodes edges)
+  (cond
+   	((null tree) nil)
+    ((= nodes (+ 1 edges)) nil)
+    (t (cons (car tree) 
+             (cons (cadr tree) 
+                   (find_left (cddr tree) (+ 1 nodes) (+ (cadr tree) edges))
+             )
+       )
+    )
+  )
+)
+
+;;left(tree)
+;;returns the left subtree of a tree
+;;left(l1...ln)=find_left(l3...ln,0,0)
+(defun left (tree)
+  (find_left (cddr tree) 0 0)
+)
+
+
+;;find_right(tree,nr_nodes,nr_edges)
+;;auxiliary function to return the right-subtree that starts from the 3rd element
+;;find_right(l1...ln,nr_nodes,nr_edges)=[],if n=0
+;;                                      l1...ln,if nr_nodes=nr_edges+1 
+;;                                      find_right(l3...ln,nr_nodes+1,nr_edges+l2),otherwise
+(defun find_right (tree nodes edges)
+  (cond
+   	((null tree) nil)
+    ((= nodes (+ 1 edges)) tree)
+    (t (find_right (cddr tree) (+ 1 nodes) (+ (cadr tree) edges)))
+  )
+)
+
+;;right(tree)
+;;returns the right subtree of a tree
+;;right(l1...ln)=find_right(l3...ln,0,0)
+(defun right (tree)
+  (find_right (cddr tree) 0 0)
+)
+
+
+
+
+;;nivel(x-node to search,tree)
+;;returns the level of a node in a tree
+;;nivel(x,l1...ln)=nil,if n=0
+;;                0,if x=l1(is the root)
+;;                nivel-children(x,l2...ln,left(l1...ln),rigth(l1...ln)),otherwise
+(defun nivel (x tree)
+  (cond
+    ((null tree) nil)                 
+    ((eql x (car tree)) 0)            
+    (t (nivel-children x (cadr tree) (left tree) (right tree)))
+  )
+)
+
+
+;;nivel_children(x-node to search,nr of children for the root,left subtree,right subtree)
+;;auxiliary function for finding the level of a node in a tree
+;;nivel_children(x,nr,left-sub,right-sub)=nil,if n=0
+;;                                       nivel(x,left-sub)+1,if n=1 and nivel(x,left-sub) not nil 
+;;                                       nil,if n=1 and nivel(x,left-sub) is nil
+;;                                       nivel(x,left-sub)+1,if n>1 and nivel(x,left-sub) not nil
+;;                                       nivel(x,right-sub)+1,if n>1 and nivel(x,left_sub) is nil and nivel(x,right-sub) not nil
+;;                                       nil, if n>1 and nivel(x,left-sub) id nil and nivel(x,right-sub) is nil
+(defun nivel-children (x nr left-sub right-sub)
+  (cond
+    ((= nr 0) nil)
+
+    ((= nr 1)
+     (cond
+       ((nivel x left-sub) (+ 1 (nivel x left-sub)))
+       (t nil)))
+
+    (t
+     (cond
+       ((nivel x left-sub) (+ 1 (nivel x left-sub)))
+       (t
+        (cond
+          ((nivel x right-sub) (+ 1 (nivel x right-sub)))
+          (t nil))))))
+)
+
+
+
+
+(print (nivel 'A '(A 2 B 0 C 2 D 0 E 0))) ; → 0
+(print (nivel 'B '(A 2 B 0 C 2 D 0 E 0))) ; → 1
+(print (nivel 'C '(A 2 B 0 C 2 D 0 E 0))) ; → 1
+(print (nivel 'D '(A 2 B 0 C 2 D 0 E 0))) ; → 2
+(print (nivel 'E '(A 2 B 0 C 2 D 0 E 0))) ; → 2
+(print (nivel 'X '(A 2 B 0 C 2 D 0 E 0))) ; → NIL

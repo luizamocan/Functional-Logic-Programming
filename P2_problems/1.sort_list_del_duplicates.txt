@@ -1,0 +1,43 @@
+%Sort a list with removing the double values. E.g.: [4 2 6 2 3 4] --> [2 3 4 6]           
+appears([E|_],E).
+appears([_|T],E):-
+    appears(T,E).
+
+remove_occ([],[]).
+remove_occ([H|T],Res):-
+    appears(T,H),
+    remove_occ(T,Res).
+
+remove_occ([H|T],[H|Res]):-
+    \+appears(T,H),
+    remove_occ(T,Res).
+
+insert([],E,[E]).
+insert([H|T],E,[E,H |T]):-
+    E =< H.
+insert([H|T],E,[H|Res]):-
+    E>H,
+    insert(T,E,Res).
+
+insert_sort([],[]).
+insert_sort([H|T],Result):-
+    insert_sort(T,ResultB),
+    insert(ResultB,H,Result).
+
+sort_list(List,Res):-
+    remove_occ(List,Result),
+    insert_sort(Result,Res).
+
+check_list([]).
+check_list([_|_]).
+
+sort_sublist([],[]).
+sort_sublist([H|T],[Result|Res]):-
+    check_list(H),
+    sort_list(H,Result),
+    sort_sublist(T,Res).
+sort_sublist([H|T],[H|Res]):-
+    \+check_list(H),
+    sort_sublist(T,Res).
+    
+    

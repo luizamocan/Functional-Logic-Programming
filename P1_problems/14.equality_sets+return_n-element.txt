@@ -1,0 +1,21 @@
+%Write a predicate to test equality of two sets without using the set difference.
+appear([E|_],E).
+appear([_|T],E):-
+    appear(T,E).
+
+subset([],_).
+subset([H|T],Set2):-
+    appear(Set2,H),
+    subset(T,Set2).
+
+equal_sets(Set1,Set2):-
+    subset(Set1,Set2),
+    subset(Set2,Set1).
+
+%Write a predicate to select the n-th element of a given list.
+select([H|_],1,H).
+select([_|T],N,Res):-
+    N>1,
+    N1 is N-1,
+    select(T,N1,Res).
+    

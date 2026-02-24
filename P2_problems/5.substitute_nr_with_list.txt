@@ -1,0 +1,31 @@
+ %Substitute all occurrences of an element of a list with all the elements of another list.
+%add_list(List1,List2,Res).
+add_list([],List2,List2).
+add_list([H|T],List2,[H|Res]):-
+    add_list(T,List2,Res).
+    
+         
+%substitute(List,Val,List,Res)         
+substitute([],_,_,[]).
+substitute([H|T],Val,List2,Res):-
+    Val==H,
+    substitute(T,Val,List2,Rest),
+    add_list(List2,Rest,Res).
+substitute([H|T],Val,List2,[H|Res]):-
+    Val\==H,
+    substitute(T,Val,List2,Res).
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+substitute_sublist([],_,[]).
+substitute_sublist([H|T],List2,[Rest|Res]):-
+    check_list(H),
+    H=[H1|_],
+    substitute(H,H1,List2,Rest),
+    substitute_sublist(T,List2,Res).
+                   
+substitute_sublist([H|T],List2,[H|Res]):-
+    \+check_list(H),
+    substitute_sublist(T,List2,Res).                   

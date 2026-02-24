@@ -1,0 +1,158 @@
+
+;;a)
+
+
+;;sum_vectors(L1-list,L2-list)
+;;returns the sum of 2 vectors
+;;sum_vectors(l1...ln,p1...pm)=0, if n=0 or m=0
+;;                            (l1+p1) U sum_vectors(l2...ln,p2...pm), otherwise
+
+(defun sum_vectors(v1 v2)
+  (cond
+    ( (null v1) nil)
+    ( (null v2) nil)
+    (t (cons (+ (car v1) (car v2))
+             (sum_vectors (cdr v1) (cdr v2))))))
+             
+             
+(print (sum_vectors '(2 3 5 )   '(3 5 4 )))               
+(print (sum_vectors '(2 3 5 )   '(3 5 4 1)))
+(print (sum_vectors '(2 3 5 1 )   '(3 5 4 )))  
+
+
+;;b)
+
+
+;;my_append(L1-list,L2-list)
+;;returns the list formed by L1 abd L2-list
+;;my_append(l1...ln,p1...pm)=p1....pm,if n=0
+;;                           l1 U my_append(l2...ln,p1...pm), otherwise
+(defun my_append (a b)
+  (cond
+    ((null a) b)
+    (t (cons (car a) (my_append (cdr a) b)))))
+
+(print (my_append '(1 2 3) '(4 5 6)))  ;; => (1 2 3 4 5 6)
+(print (my_append '(1 2 3) '())) ;;=> (1 2 3)
+(print (my_append  '()  '(1 2 3))) ;;=>(1 2 3)
+
+
+;;atoms-of(List)
+;;returns of all atoms, on any level, but on the same order from the List
+;;atoms-of(l1...ln)=[],if n=0
+;;                  [l1], if n=l1 
+;;                  my_append( atoms-of(l1),atoms-of(l2...ln)), otherwise
+(defun atoms-of (x)
+  (cond 
+    ((null x) nil)
+    ((atom x) (cons x nil))
+    (t (my_append (atoms-of (car x))   
+                  (atoms-of (cdr x))))))
+  
+(print (atoms-of '(((A B) C) (D E)))) ; => (A B C D E)
+(print (atoms-of '((A B)(C D (E F) G)))) ;;=> (A B C D E F G)
+(print (atoms-of '(A))) ;;=> (A)
+
+
+
+;;c)
+
+
+;;rev(L-list) returns the reversed List
+;;rev(l1...ln)=[],if n=0
+;;             my_append( rev(l2...ln), [l1]),otherwise
+(defun rev (L)
+  (cond
+    ((null L) nil)
+    (t (my_append (rev (cdr L)) (cons (car L) nil)))))
+    
+(print (rev  '( 1 2 3)))    
+(print (rev '()))
+
+
+;;take-atoms(List)
+;;returns the maximal sequence of atoms at the beginning of the List
+;;take-atoms(l1...ln)=[],if n=0
+;;                    l1 U take-atoms(l2...ln), if l1 is atom
+;;                    [],if l1 is not an atom
+(defun take-atoms(L)
+  (cond
+    ((null L) nil)
+    (  (atom (car L))  (cons (car L) (take-atoms (cdr L))))
+    (t nil)
+  
+  ))
+  
+(print (take-atoms '(A B C  D (E F) G)))
+(print (take-atoms '((A B) C  D (E F) G)))
+
+
+;;drop-atoms(List)
+;;returns the List without the maximal sequence of atoms at the beginning of the List
+;;drop-atoms(l1..ln)=[],if n=0
+;;                   l1...ln, if l1 is not an atom
+;;                   drop-atoms(l2...ln),otherwise
+(defun drop-atoms(L)
+  (cond
+    ((null L) nil)
+    ( (atom (car L)) (drop-atoms (cdr L)))
+    (t L)
+  )
+)
+(print (drop-atoms '(A B C D (E F) G)))
+(print (drop-atoms '(A (B C) D (E F) G)))
+(print (drop-atoms '((A B) C D (E F) G)))
+
+
+;;reverse-atom-seqs(L-list)
+;;main function that inverts continuous sequences of atoms
+;;reverse-atom-seqs(l1...ln)=[],if n=0
+;;                          my_append(rev(take-atoms(l1...ln)), reverse-atom-seqs(drop-atoms(l1...ln))), if l1 atom
+;;                          reverse-atom-seqs(l1) U reverse-atom-seqs(l2...ln), otherwise
+(defun reverse-atom-seqs (L)
+  (cond
+    ((null L) nil)
+    ((atom (car L)) 
+     (my_append (rev (take-atoms L)) 
+                (reverse-atom-seqs (drop-atoms L))))
+    (t (cons (reverse-atom-seqs (car L))
+             (reverse-atom-seqs (cdr L))))))
+             
+(print (reverse-atom-seqs '(A B C (D (E F)G H I)))) ;;=> (C B A (D (F E) I H G)) 
+(print (reverse-atom-seqs '(X Y (A B) C D (E (F G)) H))) ;;=>(Y X (B A) D C (E (G F)) H) 
+(print (reverse-atom-seqs '((1 2 3) 4 5 (6 7) 8)))  ;;=>((3 2 1) 5 4 (7 6) 8) 
+
+
+
+;;d)
+
+;;max-top-level(List)
+;;return the maximum value of the numerical atoms from a list, at superficial level
+;;max-top-level(l1...ln)=0,if n=0
+;;                       max-top-level(l2...ln),if l1 is sublist
+;;                       max-top-level(l2..ln), if l1 is not a number
+;;                       l1,if n=1 
+;;                       l1, if l1>max-top-level(l2...ln)
+;;                       max-top-level(l2...ln), otherwise
+
+(defun max-top-level (L)
+  (cond
+    ((null L) nil)  
+    ((listp (car L)) (max-top-level (cdr L)))  
+    ((not (numberp (car L))) (max-top-level (cdr L)))  
+    ((null (cdr L)) (car L))  ;; last element → return it
+    (t
+     (if (or (null (max-top-level (cdr L)))
+             (> (car L) (max-top-level (cdr L))))
+         (car L)
+         (max-top-level (cdr L))))))
+
+
+(print (max-top-level '(3 a 9 (5 7) 2)))  ;; => 9
+(print (max-top-level '((4 6) 2 8 b)))    ;; => 8
+(print (max-top-level '(1 (2 3) (4 5) x))) ;; => 1
+(print (max-top-level '((1 2) y z)))      ;; => nil
+
+
+
+             

@@ -1,0 +1,26 @@
+%check if a list decreases until one point and then increases
+
+increasing([_]).
+increasing([A,B|T]):-
+    A<B,
+    increasing([B|T]).
+
+decreasing([A,B|T],Rest):-
+    A>B,
+    decreasing([B|T],Rest).
+
+decreasing([A,B|T], [A,B|T]) :- 
+    A < B.
+
+valley([A,B|T]):-
+	A>B,
+    decreasing([A,B|T],MinRest),
+    increasing(MinRest).
+
+%Calculate the alternate sum of list’s elements (l1 - l2 + l3 ...).
+compute_sum([],0).
+compute_sum([E],E).
+compute_sum([A,B|T],Res):-
+    compute_sum(T,Result),
+    Res is A-B+Result.
+    

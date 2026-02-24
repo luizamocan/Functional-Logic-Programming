@@ -1,0 +1,37 @@
+%Given a linear numerical list write a predicate to remove all sequences of consecutive values.
+%Eg.: remove([1, 2, 4, 6, 7, 8, 10], L) will produce L=[4, 10].
+consecutives(A,B):-
+    B=:=A+1.
+
+skip_consecutive(_, [], []).
+skip_consecutive(Prev, [H|T], Rest) :-
+    consecutives(Prev, H), !,
+    skip_consecutive(H, T, Rest).
+skip_consecutive(_, L, L).
+
+remove_consecutives([],[]).
+remove_consecutives([E],[E]).
+remove_consecutives([A,B|T],Res):-
+    consecutives(A,B),!,
+    skip_consecutive(B,T,Rest),
+    remove_consecutives(Rest,Res).
+
+remove_consecutives([A,B|T],[A|Res]):-
+    \+consecutives(A,B),
+    remove_consecutives([B|T],Res).
+
+check_list([]).
+check_list([_|T]):-
+    check_list(T).
+
+remove_sublist([],[]).
+remove_sublist([H|T],[Result|Res]):-
+    check_list(H),
+    remove_consecutives(H,Result),
+    remove_sublist(T,Res).
+
+remove_sublist([H|T],[H|Res]):-
+    \+check_list(H),
+    remove_sublist(T,Res).
+
+

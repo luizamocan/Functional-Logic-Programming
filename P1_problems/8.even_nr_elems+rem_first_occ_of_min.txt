@@ -1,0 +1,29 @@
+even_length([]).
+even_length([_,_|T]):-
+    even_length(T).
+
+minNr(A,A,A).
+minNr(A,B,A):-
+    A<B.
+minNr(A,B,B):-
+    A>B.
+
+minList([],Acc,Acc).
+minList([H|T],Acc,Res):-
+    minNr(H,Acc,Result),
+    minList(T,Result,Res).
+
+min_main(List,Res):-
+    minList(List,10000000000000000000,Res).
+
+rem_el([],_,[]).
+rem_el([X|T],X,T):-!.
+rem_el([H|T],X,[H|Res]):-
+    H=\=X,
+    rem_el(T,X,Res).
+    
+remMin([],[]).
+remMin([H|T],Res):-
+    min_main([H|T],Minimum_element),
+    rem_el([H|T],Minimum_element,Res).
+    

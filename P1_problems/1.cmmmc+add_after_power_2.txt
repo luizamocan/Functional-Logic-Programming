@@ -1,0 +1,49 @@
+cmmdc(A,A,A).
+cmmdc(A,B,Res):-
+    A<B,
+    Dif is B-A,
+    cmmdc(A,Dif,Res).
+
+cmmdc(A,B,Res):-
+    A>B,
+    Dif is A-B,
+    cmmdc(Dif,B,Res).
+
+cmmmc(A,B,Rezz):-
+	Prod is A*B,
+    cmmdc(A,B,Result),
+    Rezz is Prod//Result.
+
+cmmmcList([],Acc,Acc).
+cmmmcList([H|T],Acc,Res):-
+    cmmmc(H,Acc,NewAcc),
+    cmmmcList(T,NewAcc,Res).
+
+cmmmcMain([H|T],Res):-
+    cmmmcList([H|T],H,Res).
+
+power_of_two(1).
+power_of_two(Number):-
+    Number>1,
+    Number mod 2=:=0,
+    NewNumber is Number//2,
+    power_of_two(NewNumber).
+
+add_after_power([],_,_,[]).
+add_after_power([H|T],Pos,V,[H,V |Res]):-
+    power_of_two(Pos),
+    NewPos is Pos+1,
+    add_after_power(T,NewPos,V,Res).
+
+add_after_power([H|T],Pos,V,[H|Res]):-
+    \+power_of_two(Pos),
+    NewPos is Pos+1,
+    add_after_power(T,NewPos,V,Res).
+
+addMain(List,V,Res):-
+    add_after_power(List,1,V,Res).
+
+
+
+
+    

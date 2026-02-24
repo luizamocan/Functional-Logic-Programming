@@ -1,0 +1,20 @@
+appears([E|_],E).
+appears([_|T],E):-
+    appears(T,E).
+
+intersection([],_,[]).
+intersection([H|T],Set2,[H|Res]):-
+    appears(Set2,H),
+    intersection(T,Set2,Res).
+
+intersection([H|T],Set2,Res):-
+    \+appears(Set2,H),
+    intersection(T,Set2,Res).
+
+interval_list(M,M,[M]).
+interval_list(M,N,[]):-
+    M>N,!.
+interval_list(M,N,[M|Res]):-
+    NewM is M+1,
+    interval_list(NewM,N,Res).
+    
